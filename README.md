@@ -65,9 +65,9 @@ Turn on the coach voice to hear the reasons spoken in Review, Openings, Puzzles,
 ### On a phone
 
 <p>
-  <img src="docs/mobile-review.webp" width="300" alt="Game review on a phone">
-  &nbsp;&nbsp;
-  <img src="docs/mobile-puzzles.webp" width="300" alt="A puzzle on a phone">
+  <img src="docs/mobile-review.webp" width="46%" alt="Game review on a phone">
+  &nbsp;
+  <img src="docs/mobile-puzzles.webp" width="46%" alt="A puzzle on a phone">
 </p>
 
 ## How it works
