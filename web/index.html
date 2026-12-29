@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Endless chess trainer</title>
+<meta name="description" content="Free chess training: rated puzzles, puzzle rush, a coached bot with the top 3 moves, game review, openings, endgames and board vision.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="pieces.css">
+<style>
+:root{color-scheme:dark;--bg:#302e2b;--deep:#262421;--nav:#1f1e1b;--up:#3d3a37;--ink:#fff;--soft:#c9c6c1;--line:#ffffff1f;--go:#81b64c;--go2:#45753c;--ok:#a7d977;--no:#ff9b8f;--warn:#f5c469;--lt:#ebecd0;--dk:#739552}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+[data-skin=wood]{--lt:#f0d9b5;--dk:#b58863}[data-skin=blue]{--lt:#dee9f2;--dk:#5f89ab}[data-skin=rose]{--lt:#f6dfc8;--dk:#b8664c}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.05;font-weight:800}h2{font-size:21px;line-height:1.15;font-weight:800}h3{font-size:17px;font-weight:800}
+button,select,input,textarea,.btn{font:inherit;font-weight:700;color:var(--ink);background:var(--up);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 14px}
+input,textarea{background:var(--nav);font-weight:500}button,select{cursor:pointer}button:hover{filter:brightness(1.14)}button:disabled{opacity:.4;cursor:default}
+.main{background:var(--go);border-color:var(--go);color:#14210a;box-shadow:inset 0 -4px 0 var(--go2);font-weight:800;padding-bottom:12px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}a{color:var(--ok)}[hidden]{display:none!important}
+.soft{color:var(--soft)}.up{color:var(--ok)}.down{color:var(--no)}.row{display:flex;flex-wrap:wrap;gap:8px}.row>*{flex:1 1 auto}
+label{display:grid;gap:4px;color:var(--soft);font-size:14px}label>*{width:100%;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{display:grid;grid-template-columns:172px minmax(0,1fr);min-height:100%}
+nav{background:var(--nav);padding:14px 8px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh}
+nav b{font-size:20px;line-height:1.05;font-weight:800;padding:4px 10px 14px}
+nav a{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px;border-radius:8px;color:var(--soft);text-decoration:none;font-weight:700}
+nav a i{width:28px;height:28px;background-size:100% 100%;background-color:var(--dk);border-radius:5px;flex:none}nav a:hover{background:var(--deep)}nav a[aria-current]{background:var(--up);color:#fff}
+@media(max-width:900px){#app{grid-template-columns:minmax(0,1fr);align-content:start}nav{flex-direction:row;overflow-x:auto;height:auto;padding:6px 8px;z-index:20}nav b{display:none}nav a{flex:none;padding:4px 10px 4px 6px}}
+</style>
+<div id="app">
+<nav aria-label="Training areas"><b>Endless<br>chess</b>
+<a href="#home"><i class="wk"></i>Today</a><a href="#puzzles"><i class="wn"></i>Puzzles</a><a href="#rush"><i class="wq"></i>Rush</a><a href="#play"><i class="wr"></i>Play coach</a><a href="#review"><i class="wb"></i>Review</a><a href="#openings"><i class="wp"></i>Openings</a><a href="#endgames"><i class="bk"></i>Endgames</a><a href="#vision"><i class="bn"></i>Vision</a><a href="#progress"><i class="bq"></i>Progress</a></nav>
+<main>
+<style>
+.page{max-width:1080px;margin:auto;padding:28px 20px;display:grid;gap:24px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px}
+#tasks{display:grid;border-top:1px solid var(--line)}
+.task{display:grid;grid-template-columns:52px minmax(0,1fr) 110px 92px;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.task>i{width:52px;height:52px;background-size:100% 100%;background-color:var(--dk);border-radius:6px}.task p{color:var(--soft);font-size:15px}.task meter,.task .m{width:100%}
+.m{height:12px;border-radius:6px;background:var(--nav);overflow:hidden}.m::before{content:"";display:block;height:100%;width:var(--w);background:var(--go)}
+.task.done h3{color:var(--ok)}.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+#habits{display:grid;gap:12px;margin:12px 0 0;padding-left:20px}#cards{display:flex;gap:32px;flex-wrap:wrap}#cards b{display:block;font-size:34px;line-height:1;font-weight:800}
+@media(max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}.task{grid-template-columns:44px minmax(0,1fr) 84px}.task>i{width:44px;height:44px}.task .m{display:none}}
+</style>
+<section class="page" id="v-home" hidden>
+ <div class="top"><div><h1 id="hello">Today's training</h1><p class="soft" id="planline"></p></div><label style="width:150px">Time today<select id="mins"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></label></div>
+ <div id="cards"></div><div id="tasks"></div>
+ <div class="cols"><div><h2>What wins games at your level</h2><ul id="habits"></ul></div><div><h2>Your weak spot</h2><p id="weak" style="margin:12px 0"></p><button class="main" id="weakgo">Train it now</button></div></div>
+</section>
+<style>
+#stage{display:grid;grid-template-columns:minmax(0,min(660px,calc(100vh - 40px))) minmax(250px,380px);gap:24px;justify-content:center;align-items:start;padding:20px}
+#board{position:relative;aspect-ratio:1;border-radius:5px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:conic-gradient(var(--dk) 25%,var(--lt) 0 50%,var(--dk) 0 75%,var(--lt) 0) 0 0/25% 25%}
+#board>div{position:absolute;width:12.5%;height:12.5%;left:0;top:0;pointer-events:none}#board>svg{position:absolute;inset:0;z-index:4;pointer-events:none}
+#board .pc{background-size:100% 100%;z-index:2}.pc.drag{z-index:5!important}
+.last{background:#f6f66980}.sel{background:#f6f669b0}.ring{box-shadow:inset 0 0 0 5px #f5a623}.bad{background:#e2321fb0}.good{background:#4c9be8b0}.cur{box-shadow:inset 0 0 0 4px #111}
+.dot::after{content:"";position:absolute;inset:34%;border-radius:50%;background:#00000038}.dot.cap::after{inset:4%;background:none;border:5px solid #00000038}
+#board>.co{width:auto;height:auto;font-size:13px;font-weight:800;line-height:1;z-index:1}.ond{color:var(--lt)}.onl{color:color-mix(in srgb,var(--dk) 70%,#000)}
+#promo{position:absolute;inset:0;background:#000a;display:grid;grid-template-columns:repeat(4,20%);place-content:center;gap:2%;z-index:9}#promo button{aspect-ratio:1;background-color:var(--lt);background-size:100% 100%}
+#panel{background:var(--deep);border-radius:8px;padding:18px;display:grid;gap:16px}#panel>section{display:grid;gap:14px}
+.say{min-height:66px}.say strong{display:block;font-size:22px;line-height:1.15;font-weight:800}.say span{color:var(--soft)}
+.big{font-size:52px;font-weight:800;line-height:.9;font-variant-numeric:tabular-nums}.base{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.seg{display:flex}.seg button{flex:1;border-radius:0;padding:8px 4px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg [aria-pressed=true]{background:var(--lt);color:#262421}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--go)}
+.moves{line-height:1.8;max-height:170px;overflow:auto}.moves button{min-height:32px;padding:0 7px;background:none;border-color:transparent}.moves button.on{background:var(--lt);color:#262421}.moves .mk{color:var(--warn)}.moves .bl{color:var(--no)}
+.top3{display:grid;border-top:1px solid var(--line)}.top3 div{display:grid;grid-template-columns:14px 62px minmax(0,1fr) auto;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);align-items:baseline;font-size:15px}.top3 i{width:14px;height:14px;border-radius:3px;align-self:center}.top3 b{font-size:17px}.top3 .me{color:var(--ok)}
+.list{display:block;max-height:min(520px,60vh);overflow:auto}.list button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 4px;display:grid;gap:2px}.list small{font-weight:500;color:var(--soft);font-size:14px}.list button:hover{background:var(--up)}
+textarea{width:100%;min-height:130px;font-size:16px;resize:vertical}#rushsq{display:flex;flex-wrap:wrap;gap:4px}#rushsq i{width:20px;height:20px;border-radius:4px;background:var(--go)}#rushsq i.x{background:#e0523f}
+#graph{width:100%;height:84px;background:#111;border-radius:4px;cursor:pointer;display:block}
+@media(max-width:680px){#stage{grid-template-columns:minmax(0,1fr);padding:10px;gap:12px}#panel{padding:14px}.big{font-size:40px}.say{min-height:58px}}
+</style>
+<div id="stage" hidden>
+ <div id="board" tabindex="0" role="application" aria-label="Chess board. Arrow keys move the cursor, Enter picks up and drops a piece."></div>
+ <div id="panel">
+ <section id="v-puzzles" hidden>
+  <div class="base"><span class="big" id="rating" aria-label="Your puzzle rating"></span><b id="delta" style="font-size:22px"></b><span class="soft" id="streak"></span></div>
+  <p class="say" id="psay" aria-live="polite"></p>
+  <div class="row" id="acts"><button id="hint">Hint</button><button id="show">Solution</button><button id="skip">Skip</button></div>
+  <div id="after" hidden style="display:grid;gap:10px"><button class="main" id="next">Next puzzle</button><div class="moves" id="line"></div><div class="row"><button id="back">Back</button><button id="fwd">Forward</button><a class="btn" id="li" style="text-align:center;text-decoration:none" target="_blank" rel="noopener">Open on Lichess</a></div></div>
+  <div class="seg" id="mode"><button data-m="rated">Rated</button><button data-m="range">Pick range</button><button data-m="missed">Missed</button></div>
+  <label id="lvlbox">Puzzle difficulty<select id="lvl"><option value="-200">Easier than me</option><option value="0">Around my rating</option><option value="200">Harder than me</option></select></label>
+  <div class="two" id="rangebox"><label>From rating<input id="lo" type="number" min="400" max="3000" step="50"></label><label>To rating<input id="hi" type="number" min="450" max="3100" step="50"></label></div>
+  <label id="thbox">Theme<select id="theme"><option value="">Everything mixed</option><option value="m">Checkmate, any length</option><option value="m1">Mate in 1</option><option value="m2">Mate in 2</option><option value="m3">Mate in 3 or more</option><option value="f">Fork</option><option value="e">Endgame</option><option value="p">Promotion</option></select></label>
+  <label class="chk"><input type="checkbox" id="auto">Next puzzle by itself after a clean solve</label>
+ </section>
+ <section id="v-rush" hidden>
+  <div class="base"><span class="big" id="rscore">0</span><span class="big soft" id="rclock"></span></div><p class="say" id="rsay" aria-live="polite"></p><div id="rushsq"></div>
+  <div class="row" id="rstart"><button class="main" data-t="180">3 minutes</button><button class="main" data-t="300">5 minutes</button><button class="main" data-t="0">Survival</button></div><button id="rquit" hidden>End this run</button><button id="rredo" hidden>Redo the ones I missed</button><p class="soft" id="rbest"></p>
+ </section>
+ <section id="v-play" hidden>
+  <p class="say" id="gsay" aria-live="polite"></p><div class="row" id="gdecide" hidden><button class="main" id="gundo">Take it back</button><button id="gkeep">Keep my move</button></div>
+  <div class="top3" id="gtop"></div><p class="soft" id="gname"></p>
+  <div class="row" id="gacts"><button id="gshow">Show top 3 now</button><button id="gback">Undo</button><button id="gresign">Resign</button></div><button class="main" id="greview" hidden>Review this game</button><div class="moves" id="gmoves"></div>
+  <label>Coach<select id="coach"><option value="guess">I move first, then see the top 3</option><option value="always">Always show the top 3</option><option value="off">Off, just play</option></select></label>
+  <div class="two"><label>Bot strength<select id="bot"></select></label><label>I play<select id="gside"><option value="w">White</option><option value="b">Black</option><option value="r">Random</option></select></label></div><button id="gnew">Start a new game</button>
+ </section>
+ <section id="v-review" hidden>
+  <p class="say" id="vsay" aria-live="polite"></p>
+  <div id="vin" style="display:grid;gap:12px"><label>Finished game, as PGN<textarea id="pgn" placeholder="On chess.com open a finished game, choose Share, then PGN, copy it and paste it here."></textarea></label><label>My username<input id="uname" autocomplete="off"></label><div class="row"><button class="main" id="vgo">Review it</button><button id="vsample">Try a famous game</button></div><button id="vdrill"></button><div class="list" id="vgames"></div></div>
+  <div id="vout" hidden style="display:grid;gap:12px"><svg id="graph" role="img" aria-label="Who is winning over the game. White area is White's share." preserveAspectRatio="none"></svg><div id="vsum" class="base"></div><div class="top3" id="vtop"></div><div class="row"><button id="vb">Back</button><button id="vf">Forward</button><button id="vn">Next mistake</button></div><div class="moves" id="vmoves"></div><div class="row"><button class="main" id="vfix">Fix my mistakes</button><button id="vclose">Another game</button></div></div>
+  <div id="vdr" hidden class="row"><button id="dshow">Show me</button><button class="main" id="dnext">Next position</button><button id="dstop">Stop</button></div>
+ </section>
+ <section id="v-openings" hidden><p class="say" id="osay" aria-live="polite"></p><div class="row" id="orun" hidden><button class="main" id="oagain" hidden>Play it again</button><button id="ohint">Show the move</button><button id="ostop">All openings</button></div><div class="moves" id="omoves"></div>
+  <div id="opick" style="display:grid;gap:12px"><label>Search 3,865 named openings<input id="osearch" type="search" placeholder="Try Evans, Najdorf, Dutch" autocomplete="off"></label><div class="seg" id="oside" hidden><button data-s="w">Train as White</button><button data-s="b">Train as Black</button></div><div class="list" id="olist"></div></div></section>
+ <section id="v-endgames" hidden><p class="say" id="esay" aria-live="polite"></p><div class="row" id="erun" hidden><button id="ebest">Show best move</button><button id="eundo">Undo</button><button id="eagain">Restart</button><button id="estop">All endgames</button></div><div class="list" id="elist"></div></section>
+ <section id="v-vision" hidden><div class="base"><span class="big" id="bscore">0</span><span class="big soft" id="bclock"></span></div><p class="say" id="bsay" aria-live="polite"></p>
+  <div class="list" id="blist"><button data-b="sq">Find the square<small>30 seconds. Click each square as it is named.</small></button><button data-b="kn">Knight routes<small>Reach the target in the fewest jumps. Five rounds.</small></button><button data-b="lo">Spot loose pieces<small>Click every enemy piece that nothing defends. Eight real positions.</small></button></div><button id="bstop" hidden>Stop</button><label>Board side<select id="bside"><option value="w">White at the bottom</option><option value="b">Black at the bottom</option></select></label></section>
+ </div>
+</div>
+<style>
+.chart{width:100%;height:170px;display:block;margin-top:12px}.bar{display:grid;grid-template-columns:110px 1fr 80px;gap:12px;align-items:center;margin-top:12px}.bar span:last-child{text-align:right;color:var(--soft)}
+#days{display:grid;grid-template-columns:repeat(14,1fr);gap:5px;margin-top:12px;max-width:460px}#days i{aspect-ratio:1;border-radius:4px;background:var(--up)}
+</style>
+<section class="page" id="v-progress" hidden>
+ <h1>Progress</h1>
+ <div class="cols"><div><h2>Puzzle rating</h2><svg class="chart" id="c1" role="img" aria-label="Puzzle rating over time"></svg></div><div><h2>chess.com rating</h2><svg class="chart" id="c2" role="img" aria-label="chess.com rating over time"></svg><p class="soft" id="logline"></p></div></div>
+ <div class="cols"><div><h2>Solved first try, by theme</h2><div id="bars"></div></div><div><h2>Log your chess.com rating</h2><div class="row" style="margin-top:12px;align-items:end"><label>Rating today<input id="logr" type="number" min="100" max="3300"></label><label>Goal<input id="goal" type="number" min="100" max="3300" step="50"></label><button class="main" id="logadd">Save</button></div><h2 style="margin-top:26px">Last 28 days</h2><div id="days" role="img" aria-label="Training activity for the last 28 days"></div></div></div>
+ <div><h2>Settings</h2><div class="row" style="margin-top:12px;align-items:end"><label>Board<select id="skin"><option value="green">Green</option><option value="wood">Wood</option><option value="blue">Blue</option><option value="rose">Rosewood</option></select></label><label>Set puzzle rating<input id="setr" type="number" min="400" max="3000" step="50"></label><button id="apply">Set</button><label class="chk"><input type="checkbox" id="sound">Sounds</label><button id="reset">Erase progress</button></div></div>
+ <p class="soft" style="font-size:14px"><span id="sync"></span> Not connected to or made by chess.com. Puzzle ratings use the Lichess scale. Puzzles from the Lichess database and opening names from Lichess (both CC0). Pieces by Cburnett, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. Engine: <a href="https://github.com/niklasf/stockfish.js" target="_blank" rel="noopener">Stockfish 10 for browsers</a>, GPL v3. Use the coach here, never during a live game against a person.</p>
+</section>
+</main></div>
+<script type="module" src="app.js"></script>
+</body></html>

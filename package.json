@@ -1,0 +1,14 @@
+{
+  "name": "endless-chess-trainer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs && node online.mjs && node icon.mjs"
+  },
+  "dependencies": {
+    "chess.js": "1.4.0",
+    "stockfish.js": "10.0.2",
+    "postgres": "3.4.7",
+    "@resvg/resvg-js": "2.6.2"
+  }
+}
